@@ -1,0 +1,1081 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <title>سَدَف الأثر | للضوء وجه آخر</title>
+  <style>
+    :root {
+      --bg: #0f1115;
+      --surface: #171a21;
+      --surface-2: #1f242e;
+      --gold: #d4af37;
+      --gold-soft: #e8cd79;
+      --text: #f3f1ea;
+      --muted: #a5a196;
+      --ok: #38a169;
+      --no: #e05a5a;
+      --border: rgba(212, 175, 55, 0.24);
+      --radius: 14px;
+    }
+
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    html, body {
+      background: radial-gradient(circle at top right, #1b1f29 0%, var(--bg) 55%);
+      color: var(--text);
+      font-family: "Cairo", "Tajawal", "Segoe UI", Tahoma, Arial, sans-serif;
+      min-height: 100vh;
+      line-height: 1.5;
+      -webkit-tap-highlight-color: transparent;
+    }
+
+    button, input, textarea, select { font-family: inherit; }
+
+    /* Activation & Intro Screens */
+    .overlay-screen {
+      min-height: 100vh;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: 20px;
+    }
+    .panel {
+      width: 100%;
+      max-width: 520px;
+      background: linear-gradient(160deg, rgba(25,29,38,0.96), rgba(15,17,21,0.98));
+      border: 1px solid var(--border);
+      border-radius: 20px;
+      padding: 32px 26px;
+      text-align: center;
+      box-shadow: 0 24px 60px rgba(0,0,0,0.45);
+    }
+    .brand-title {
+      font-size: 2.3rem;
+      color: var(--gold-soft);
+      letter-spacing: 0.5px;
+      margin-bottom: 4px;
+    }
+    .brand-tagline {
+      font-size: 0.95rem;
+      color: var(--muted);
+      margin-bottom: 20px;
+    }
+    .narrative {
+      color: #dedad0;
+      font-size: 0.98rem;
+      margin-bottom: 18px;
+      text-align: justify;
+      text-align-last: center;
+    }
+    .quote {
+      border-right: 2px solid var(--gold);
+      padding: 8px 12px;
+      margin: 16px 0 22px;
+      color: var(--gold-soft);
+      font-size: 0.92rem;
+      background: rgba(212, 175, 55, 0.06);
+      border-radius: 6px;
+    }
+    .input-code {
+      width: 100%;
+      padding: 13px 16px;
+      border-radius: 12px;
+      border: 1px solid var(--border);
+      background: #0d0f13;
+      color: var(--text);
+      font-size: 1rem;
+      text-align: center;
+      direction: ltr;
+      margin-bottom: 12px;
+      outline: none;
+    }
+    .input-code:focus { border-color: var(--gold); }
+    .err-msg {
+      color: var(--no);
+      font-size: 0.88rem;
+      min-height: 22px;
+      margin-bottom: 10px;
+    }
+    .btn {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 6px;
+      border: 1px solid var(--border);
+      background: var(--surface-2);
+      color: var(--text);
+      padding: 10px 16px;
+      border-radius: 10px;
+      cursor: pointer;
+      font-size: 0.9rem;
+      transition: transform 0.12s ease, background 0.18s ease, border-color 0.18s ease;
+    }
+    .btn:hover { border-color: var(--gold); }
+    .btn:active { transform: scale(0.97); }
+    .btn-primary {
+      width: 100%;
+      background: linear-gradient(135deg, #d4af37, #b58d1e);
+      color: #111;
+      border: none;
+      font-weight: 700;
+      padding: 13px 20px;
+      font-size: 1rem;
+      border-radius: 12px;
+    }
+    .btn-primary:hover { filter: brightness(1.06); }
+    .btn-sm { padding: 7px 12px; font-size: 0.82rem; }
+
+    /* Main App */
+    .hidden { display: none !important; }
+    .app-wrap {
+      max-width: 1120px;
+      margin: 0 auto;
+      padding: 16px 14px 48px;
+    }
+    .topbar {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      padding: 14px 16px;
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      margin-bottom: 14px;
+    }
+    .topbar-brand {
+      display: flex;
+      align-items: baseline;
+      gap: 10px;
+    }
+    .topbar-brand h1 { font-size: 1.35rem; color: var(--gold-soft); }
+    .topbar-brand span { font-size: 0.82rem; color: var(--muted); }
+    .topbar-actions {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 6px;
+    }
+
+    /* Tabs */
+    .tabs {
+      display: flex;
+      gap: 8px;
+      overflow-x: auto;
+      padding: 4px 2px 10px;
+      margin-bottom: 10px;
+      scrollbar-width: thin;
+    }
+    .tab {
+      white-space: nowrap;
+      padding: 8px 14px;
+      border-radius: 999px;
+      border: 1px solid var(--border);
+      background: var(--surface);
+      color: var(--muted);
+      cursor: pointer;
+      font-size: 0.88rem;
+      transition: all 0.16s ease;
+    }
+    .tab.active {
+      background: rgba(212, 175, 55, 0.18);
+      color: var(--gold-soft);
+      border-color: var(--gold);
+      font-weight: 700;
+    }
+    .tab.ramadan-tab {
+      border-color: rgba(232, 205, 121, 0.55);
+      color: var(--gold-soft);
+    }
+    .tab.ramadan-tab.active {
+      background: linear-gradient(135deg, rgba(212,175,55,0.3), rgba(88,65,20,0.45));
+    }
+
+    /* Month Header */
+    .month-header {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 14px 16px;
+      margin-bottom: 14px;
+    }
+    .month-header.ramadan-theme {
+      background: linear-gradient(135deg, #1d1a14 0%, #161820 100%);
+      border-color: rgba(232, 205, 121, 0.55);
+    }
+    .month-title { font-size: 1.2rem; color: var(--gold-soft); }
+    .month-sub { font-size: 0.84rem; color: var(--muted); }
+    .stats-pill {
+      padding: 6px 12px;
+      border-radius: 999px;
+      background: rgba(212, 175, 55, 0.12);
+      border: 1px solid var(--border);
+      color: var(--gold-soft);
+      font-size: 0.86rem;
+      font-weight: 700;
+    }
+
+    /* Cards Grid */
+    .grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(185px, 1fr));
+      gap: 12px;
+      margin-bottom: 18px;
+    }
+    .scratch-card {
+      position: relative;
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      overflow: hidden;
+      min-height: 158px;
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+    }
+    .card-content {
+      padding: 12px;
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      height: 100%;
+      min-height: 158px;
+    }
+    .card-top {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-bottom: 6px;
+    }
+    .day-badge {
+      font-size: 0.78rem;
+      font-weight: 700;
+      color: var(--gold-soft);
+      background: rgba(212,175,55,0.12);
+      padding: 2px 8px;
+      border-radius: 999px;
+    }
+    .status-btns { display: flex; gap: 4px; }
+    .status-btn {
+      width: 26px;
+      height: 26px;
+      border-radius: 7px;
+      border: 1px solid rgba(255,255,255,0.14);
+      background: #101319;
+      color: var(--muted);
+      cursor: pointer;
+      font-size: 0.85rem;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+    }
+    .status-btn.active-ok {
+      background: var(--ok);
+      border-color: var(--ok);
+      color: #fff;
+    }
+    .status-btn.active-no {
+      background: var(--no);
+      border-color: var(--no);
+      color: #fff;
+    }
+    .card-body {
+      margin: 6px 0;
+      text-align: center;
+    }
+    .card-title {
+      font-size: 0.96rem;
+      font-weight: 700;
+      color: var(--gold-soft);
+      margin-bottom: 4px;
+    }
+    .card-text {
+      font-size: 0.83rem;
+      color: #e6e2d8;
+    }
+    .card-footer-actions {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-top: 6px;
+      font-size: 0.75rem;
+      color: var(--muted);
+    }
+    .mini-link {
+      background: none;
+      border: none;
+      color: var(--gold-soft);
+      cursor: pointer;
+      font-size: 0.75rem;
+      text-decoration: underline;
+      padding: 2px 4px;
+    }
+
+    /* Scratch Canvas Layer */
+    .scratch-layer {
+      position: absolute;
+      inset: 0;
+      z-index: 5;
+      border-radius: var(--radius);
+      display: flex;
+      flex-direction: column;
+    }
+    .scratch-canvas {
+      width: 100%;
+      height: 100%;
+      display: block;
+      cursor: crosshair;
+      touch-action: pan-y; /* Allows smooth vertical scroll on mobile */
+    }
+    .reveal-fallback {
+      position: absolute;
+      bottom: 6px;
+      left: 50%;
+      transform: translateX(-50%);
+      z-index: 6;
+      background: rgba(15,17,21,0.78);
+      color: var(--gold-soft);
+      border: 1px solid rgba(212,175,55,0.45);
+      border-radius: 999px;
+      padding: 3px 10px;
+      font-size: 0.74rem;
+      cursor: pointer;
+      white-space: nowrap;
+    }
+
+    /* Tracker Strip */
+    .tracker-box, .reflection-box {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 14px 16px;
+      margin-bottom: 14px;
+    }
+    .section-label {
+      font-size: 0.92rem;
+      color: var(--gold-soft);
+      font-weight: 700;
+      margin-bottom: 10px;
+    }
+    .tracker-strip {
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(46px, 1fr));
+      gap: 6px;
+    }
+    .tracker-cell {
+      background: var(--surface-2);
+      border: 1px solid rgba(255,255,255,0.08);
+      border-radius: 8px;
+      padding: 4px;
+      text-align: center;
+      font-size: 0.76rem;
+    }
+    .tracker-num { color: var(--muted); display: block; margin-bottom: 2px; }
+    .tracker-mark {
+      font-weight: 700;
+      font-size: 0.85rem;
+    }
+    .mark-ok { color: var(--ok); }
+    .mark-no { color: var(--no); }
+    .mark-none { color: #555; }
+
+    .reflection-input {
+      width: 100%;
+      min-height: 76px;
+      background: #0d0f13;
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      color: var(--text);
+      padding: 10px 12px;
+      resize: vertical;
+      font-size: 0.9rem;
+      outline: none;
+    }
+    .reflection-input:focus { border-color: var(--gold); }
+
+    .note-inline {
+      font-size: 0.8rem;
+      color: var(--muted);
+      margin-top: 8px;
+    }
+
+    @media print {
+      body { background: #fff !important; color: #111 !important; }
+      .topbar, .tabs, .reveal-fallback, .scratch-layer, .btn, .note-inline { display: none !important; }
+      .scratch-card, .tracker-box, .reflection-box, .month-header {
+        background: #fff !important;
+        color: #111 !important;
+        border: 1px solid #aaa !important;
+        break-inside: avoid;
+      }
+      .card-title, .month-title, .section-label, .day-badge { color: #111 !important; }
+      .card-text, .month-sub { color: #333 !important; }
+    }
+  </style>
+</head>
+<body>
+
+  <!-- 1) شاشة التفعيل -->
+  <section id="activationScreen" class="overlay-screen hidden">
+    <div class="panel">
+      <h1 class="brand-title">سَدَف الأثر</h1>
+      <p class="brand-tagline">للضوء وجه آخر</p>
+      <p class="narrative">
+        أهلاً بكِ في نسختك الخاصة من «سَدَف الأثر». أدخلي كود التفعيل الذي وصلَكِ بعد الشراء لفتح التطبيق على هذا الجهاز.
+      </p>
+      <input id="codeInput" class="input-code" type="text" placeholder="SDF-Athar-101" autocomplete="off" />
+      <div id="codeError" class="err-msg"></div>
+      <button id="activateBtn" class="btn-primary" type="button">تفعيل الدخول</button>
+      <p class="note-inline">يُحفظ التفعيل على نفس المتصفح والجهاز تلقائيًا.</p>
+    </div>
+  </section>
+
+  <!-- 2) شاشة التعريف -->
+  <section id="introScreen" class="overlay-screen hidden">
+    <div class="panel">
+      <h1 class="brand-title">سَدَف الأثر</h1>
+      <p class="brand-tagline">للضوء وجه آخر</p>
+      <p class="narrative">
+        في «سَدَف» نؤمن أن الجمال لا يسكن السطوح اللامعة وحدها، بل يولد في اللحظة التي يلتقي فيها الظل بالنور؛ حيث يصير للضوء وجه آخر أعمق وأبقى.
+        هنا 12 شهرًا من الصدقات اليومية غير المكررة، ومعها ورقة إضافية لملحق رمضان لمضاعفة الأجر.
+      </p>
+      <div class="quote">«أجمل الصدقات ما خفي أثره عن العيون، وبقي نوره في القلوب.»</div>
+      <button id="startBtn" class="btn-primary" type="button">ابدأ الخربشة</button>
+      <p class="note-inline">لتصفح الصفحة على الموبايل اسحبي عموديًا، وللخربشة اسحبي أفقيًا على الكارت أو اضغطي «كشف الكارت».</p>
+    </div>
+  </section>
+
+  <!-- 3) التطبيق الرئيسي -->
+  <main id="appScreen" class="app-wrap hidden">
+    <header class="topbar">
+      <div class="topbar-brand">
+        <h1>سَدَف الأثر</h1>
+        <span>للضوء وجه آخر</span>
+      </div>
+      <div class="topbar-actions">
+        <button id="soundToggleBtn" class="btn btn-sm" type="button">🔊 الصوت: شغال</button>
+        <button id="exportBtn" class="btn btn-sm" type="button">تصدير JSON</button>
+        <button id="importBtn" class="btn btn-sm" type="button">استيراد JSON</button>
+        <input id="importFile" type="file" accept="application/json" class="hidden" />
+        <button id="printBtn" class="btn btn-sm" type="button">طباعة الشهر</button>
+        <button id="showIntroBtn" class="btn btn-sm" type="button">التعريف</button>
+      </div>
+    </header>
+
+    <nav id="monthTabs" class="tabs" aria-label="الشهور"></nav>
+
+    <section id="monthHeader" class="month-header">
+      <div>
+        <h2 id="monthTitle" class="month-title">يناير</h2>
+        <p id="monthSub" class="month-sub">كارت يومي جديد بترتيب متنوع</p>
+      </div>
+      <div id="monthStats" class="stats-pill">الإنجاز: 0 / 31</div>
+    </section>
+
+    <section id="cardsGrid" class="grid"></section>
+
+    <section class="tracker-box">
+      <div class="section-label">شريط المتابعة اليومية (✓ تمت | ✗ لم تتم)</div>
+      <div id="trackerStrip" class="tracker-strip"></div>
+    </section>
+
+    <section class="reflection-box">
+      <div class="section-label">أثرٌ بقي في قلبي هذا الشهر</div>
+      <textarea id="reflectionInput" class="reflection-input" placeholder="اكتبي موقفًا أو أثرًا جميلًا ترك بصمة في قلبك..."></textarea>
+    </section>
+  </main>
+
+  <script>
+    (function () {
+      "use strict";
+
+      // ========== 1) قائمة الـ 50 كود تفعيل ==========
+      const VALID_CODES = new Set(
+        Array.from({ length: 50 }, (_, i) => `SDF-ATHAR-${101 + i}`)
+      );
+
+      // ========== 2) بنك الأفكار (60 فكرة + 30 لرمضان) ==========
+      const IDEAS = {
+        "نورُ وجه": "تبسّمك في وجه أخيك صدقة.",
+        "حرفُ خير": "الكلمة الطيبة صدقة.",
+        "فرحةُ طفل": "اشترِ بالونة واهدِها لطفل اليوم.",
+        "قلمُ علم": "اشترِ قلمًا لطالب؛ علمٌ يُنتفع به.",
+        "حصة دافئة": "زوّدي وجبة واحدة في طبخ اليوم وطلّعيها طازجة.",
+        "لقمة في الطريق": "كيس فاكهة أو رغيف بسيط لعابر سبيل.",
+        "رواء عابر": "زجاجة ماء أو عصير بارد لعامل في الشارع.",
+        "إطعام طير": "حبوب وماء في البلكونة للطيور.",
+        "رفقٌ صامت": "طبق ماء نظيف على جنب للقطط.",
+        "صدقة خفية": "تبرع شهري صغير لجهة موثوقة.",
+        "أثرُ مسجد": "علبة مناديل أو تمر أو سبحة لمسجد قريب.",
+        "مصحفٌ باسمهم": "أهدِ مصحفًا صغيرًا صدقةً عن والديك.",
+        "سقيا مستمرة": "ساهم ولو بجزء بسيط في براد أو وصلة ماء.",
+        "غرسٌ أخضر": "ازرع شجرة أو نبتة يبقى أثرها.",
+        "نفعٌ باقٍ": "شارك كتابًا أو معلومةً دينية موثوقة.",
+        "نورُ آية": "ساهم في كفالة طالب علم أو حافظ قرآن.",
+        "علمٌ يتجدد": "شارك في نشر أو دعم درس ديني مجاني.",
+        "سندٌ ليتيم": "كفالة يتيم ولو بمبلغ رمزي.",
+        "جبر خاطر": "ابتسامة صادقة أو كلمة طيبة لأول من تقابله.",
+        "عونٌ خفيف": "ساعد أحدًا في حمل شيء ثقيل أو عبور الطريق.",
+        "قريبٌ منسي": "اتصال أو رسالة دافئة لشخص طال غيابك عنه.",
+        "عيادة وبر": "زيارة مريض أو قضاء حاجة بسيطة له.",
+        "ذكرٌ يُهدى": "شارك دعاءً أو ذكرًا نافعًا اليوم.",
+        "أثرُ طفل": "اشترِ حلوى أو بالونة واهدِها لطفل اليوم.",
+        "إماطة أذى": "أزل حجرًا أو عائقًا أو ورقة من طريق الناس.",
+        "حفظُ خاطر": "ادفع ثمن مشروب أو وجبة خفيفة لشخص خلفك في الدور.",
+        "كلمةُ نور": "اكتب رسالة شكر أو تشجيع قصيرة لمن تحب واتركها له.",
+        "مشاركةُ فرح": "أهدِ كتابًا أو لعبة أو قطعة ملابس نظيفة لمن يحتاجها.",
+        "إنصاتٌ صادق": "امنح شخصًا متعبًا 10 دقائق استماع كامل دون مقاطعة.",
+        "عفوٌ هادئ": "اغفر خطأً بسيطًا أو بادر بالسلام على من بينك وبينه فتور.",
+        "نورُ نصيحة": "ساعد طفلًا أو طالبًا في شرح فكرة صعبة بصبر.",
+        "دعمٌ خفي": "اشترِ من مشروع صغير أو شارك إعلانه بصدق.",
+        "تخفيفٌ عملي": "قدّم مساعدة سريعة لزميل أو جار لتختصر عليه وقته.",
+        "خُلاصة الشهر": "اختم شهرك بدعاء شامل لمن أحسن إليك، ودوّن أثرًا بقي في قلبك.",
+        "إفساحُ طريق": "افسح المجال لسيارة أو شخص في طابور بصدر رحب.",
+        "كيسٌ للنظافة": "ضع كيسًا صغيرًا لجمع مهملات سيارتك أو مكتبك بدل رميها.",
+        "ردُّ السلام": "ألقِ السلام بابتسامة على من لا تعرفه في طريقك.",
+        "إغلاقُ صنبور": "أغلق صنبور ماء مفتوحًا أو أطفئ نورًا مهدرًا بنية حفظ النعمة.",
+        "ترتيبٌ صامت": "رتّب مكانًا مشتركًا (مصلى، مكتب، مدخل) دون أن يراك أحد.",
+        "اعتذارٌ هادئ": "اعتذر بصدق عن تقصير صغير وأغلق باب الخلاف.",
+        "ثناءٌ في الغيب": "امدح شخصًا في غيابه واذكر عملًا جميلًا قام به.",
+        "ردُّ غيبة": "دافع بلطف عن غائب يُذكر بسوء في مجلسك.",
+        "دعاءٌ في الخفاء": "ادعُ لشخصٍ بظهر الغيب بـ 3 دعوات يتمناها.",
+        "تذكيرٌ بالخير": "أرسل آيةً أو حديثًا مريحًا لصديق يمر بضغط.",
+        "باقي الفكة": "اترك باقي الحساب البسيط لعامل توصيل أو بائع بابتسامة.",
+        "حصالةُ البيت": "ضع أي عملة معدنية في حصالة صدقة يشارك فيها أهل بيتك.",
+        "سدادُ دين صغير": "تنازل عن مبلغ بسيط أو دَين قديم بنية الصدقة.",
+        "شراءٌ بلا مساومة": "اشترِ من بائع بسيط أو كبار السن دون فصال.",
+        "هديةُ سائق": "قدّم تمرة أو قطعة شوكولاتة أو زجاجة ماء لسائق اليوم.",
+        "تلخيصٌ نافع": "شارك معلومة أو ملخصًا يسهّل على غيرك شغله أو دراسته.",
+        "دلالةٌ على خير": "دلّ شخصًا محتارًا على طبيب، أو مكان، أو فرصة عمل.",
+        "إعارةُ أداة": "أعِر كتابًا أو أداةً يحتاجها جار أو زميل دون تردد.",
+        "تعليمُ دعاء": "علّم طفلًا ذكرًا قصيرًا أو دعاءً يحفظه اليوم.",
+        "تقييمٌ صادق": "اكتب تقييمًا إيجابيًا صادقًا لمنتج أو مشروع صغير أعجبك.",
+        "قضاءُ حاجة": "اسأل أهل بيتك: ما الشيء الصغير الذي أستطيع أن أريحك منه اليوم؟",
+        "تقديمُ كوبٍ دافئ": "حضّر مشروبًا دافئًا لوالديك أو شريكك دون أن يطلب.",
+        "تأمينُ طعامٍ زائد": "وزّع أي طعام نظيف فائض قبل أن يفسد.",
+        "صلةٌ برسالة": "أرسل دعوة صادقة لقريب قديم لم تتواصل معه منذ أشهر.",
+        "إفشاءُ هدوء": "تحمّل غضب شخص متوتر اليوم وردّ بلطف وهدوء.",
+        "نيةُ يومٍ كامل": "ابدأ يومك بنية: اللهم استعملني اليوم في قضاء حاجة أحد عبادك."
+      };
+
+      const RAMADAN_CARDS = [
+        ["إفطارُ صائم", "تمرة أو كوب ماء أو وجبة خفيفة لمن يدركه المغرب في الطريق."],
+        ["سحورُ عابر", "ساندويتش أو علبة لبن/تمر لعامل وردية ليلية."],
+        ["نورُ التراويح", "زجاجة ماء أو مناديل أو مصحف صغير لمصلٍّ في المسجد."],
+        ["جبرُ صائم", "كلمة ترحيب أو دعاء صادق قبل الإفطار."],
+        ["سقيا السحر", "ماء بارد أو مشروب دافئ قبل الفجر لمن يخرج مبكرًا."],
+        ["صدقةُ الثلث الأخير", "مبلغ بسيط بنية الخفاء في العشر الأواخر."],
+        ["إطعامُ جوار", "طبق صغير من سفرة بيتك لجارك قبل المغرب."],
+        ["فرحةُ العيد", "كسوة أو حلوى أو عيدية رمزية لطفل."],
+        ["صلةُ رحمٍ رمضانية", "مكالمة أو زيارة خفيفة لصلة رحم لم تُوصل."],
+        ["ختمةٌ في الخفاء", "اقرأ جزءًا بنية الشفاء أو الفرج لشخص مهموم."],
+        ["دعاءُ إجابة", "خصّص دعاءً ثابتًا قبل الإفطار لمن أوصاك أو غاب عنك."],
+        ["تيسيرُ معسر", "ساهم في سداد فاتورة أو دين صغير أو فك كربة."],
+        ["كفالةُ إفطار", "شارك في وجبة جماعية أو سلة غذائية لأسرة."],
+        ["صفاءُ قلب", "سامح من أثقل عليك قبل ليلة القدر وابدأ بسلام."],
+        ["أثرُ ليلة القدر", "صدقة مضاعفة ولو يسيرة في الليالي الوترية."],
+        ["قيامُ خفاء", "ركعتان في جوف الليل بنية تفريج كربة مسلم."],
+        ["سُقيا مسجد", "زجاجات ماء أو أكواب لمصلّي الفجر أو التراويح."],
+        ["إكرامُ عامل", "وجبة سحور أو إفطار لعامل نظافة أو حارس."],
+        ["حفظُ لسان", "صُم اليوم عن أي غيبة أو جدال حتى المغرب."],
+        ["هديةُ أم", "كلمة امتنان أو هدية بسيطة لوالدتك أو من يقوم مقامها."],
+        ["مصحفُ جيب", "أهدِ مصحفًا صغيرًا لمن يقرأ في المسجد."],
+        ["تيسيرُ سفر", "ساعد مسافرًا يبحث عن اتجاه أو حقيبة قبل المغرب."],
+        ["جبرُ كسير", "تبرع بسيط لأسرة متعففة قبل العيد."],
+        ["نشرُ خير", "شارك تذكيرًا قصيرًا بصلاة أو صدقة يستفيد منها غيرك."],
+        ["سجدةُ شكر", "اسجد شكرًا على نعمة بلوغ الشهر واذكرها بقلبك."],
+        ["إصلاحُ ذات بين", "بادر برسالة صلح تنهي خصامًا قديمًا."],
+        ["كسوةُ فرح", "ساهم في شراء ملابس جديدة لطفل للعيد."],
+        ["دعوةُ إفطار", "استضف شخصًا وحيدًا أو مغتربًا على مائدتك."],
+        ["ختمُ العشر", "صدقة خفية في آخر ليلة من رمضان بنية القبول."],
+        ["أثرُ العيد", "أرسل تهنئة صادقة مع عيدية أو حلوى لمن حولك."]
+      ];
+
+      const MONTHS_DATA = [
+        { id: "m1", name: "يناير", days: ["نورُ وجه","حصة دافئة","صدقة خفية","فرحةُ طفل","عونٌ خفيف","إطعام طير","حرفُ خير","قلمُ علم","أثرُ مسجد","قريبٌ منسي","إغلاقُ صنبور","ثناءٌ في الغيب","باقي الفكة","نورُ نصيحة","رفقٌ صامت","ذكرٌ يُهدى","سدادُ دين صغير","عيادة وبر","لقمة في الطريق","علمٌ يتجدد","كلمةُ نور","تخفيفٌ عملي","حصالةُ البيت","ردُّ غيبة","سقيا مستمرة","تقديمُ كوبٍ دافئ","تقييمٌ صادق","إفشاءُ هدوء","شراءٌ بلا مساومة","نيةُ يومٍ كامل","خُلاصة الشهر"] },
+        { id: "m2", name: "فبراير", days: ["حصة دافئة","صدقة خفية","جبر خاطر","عونٌ خفيف","إفساحُ طريق","قلمُ علم","رواء عابر","مصحفٌ باسمهم","كلمةُ نور","إماطة أذى","مشاركةُ فرح","نفعٌ باقٍ","اعتذارٌ هادئ","تخفيفٌ عملي","حفظُ خاطر","نورُ آية","تذكيرٌ بالخير","أثرُ طفل","تأمينُ طعامٍ زائد","دلالةٌ على خير","ردُّ السلام","غرسٌ أخضر","قضاءُ حاجة","إعارةُ أداة","سدادُ دين صغير","ترتيبٌ صامت","دعاءٌ في الخفاء","خُلاصة الشهر"] },
+        { id: "m3", name: "مارس", days: ["قلمُ علم","حرفُ خير","رواء عابر","أثرُ مسجد","إنصاتٌ صادق","قريبٌ منسي","إماطة أذى","سندٌ ليتيم","لقمة في الطريق","عفوٌ هادئ","كيسٌ للنظافة","دعمٌ خفي","سقيا مستمرة","إفشاءُ هدوء","تقييمٌ صادق","شراءٌ بلا مساومة","إفساحُ طريق","علمٌ يتجدد","صلةٌ برسالة","هديةُ سائق","نورُ وجه","حصة دافئة","صدقة خفية","فرحةُ طفل","عونٌ خفيف","إطعام طير","جبر خاطر","تخفيفٌ عملي","حفظُ خاطر","نيةُ يومٍ كامل","خُلاصة الشهر"] },
+        { id: "m4", name: "أبريل", days: ["رواء عابر","قضاءُ حاجة","تلخيصٌ نافع","باقي الفكة","ردُّ السلام","ثناءٌ في الغيب","غرسٌ أخضر","تقديمُ كوبٍ دافئ","دلالةٌ على خير","حصالةُ البيت","ترتيبٌ صامت","ردُّ غيبة","نورُ آية","نيةُ يومٍ كامل","إعارةُ أداة","هديةُ سائق","إغلاقُ صنبور","دعاءٌ في الخفاء","مشاركةُ فرح","تأمينُ طعامٍ زائد","تعليمُ دعاء","سدادُ دين صغير","عيادة وبر","إطعام طير","حرفُ خير","قلمُ علم","أثرُ مسجد","قريبٌ منسي","حفظُ خاطر","خُلاصة الشهر"] },
+        { id: "m5", name: "مايو", days: ["سقيا مستمرة","إفشاءُ هدوء","هديةُ سائق","تعليمُ دعاء","صلةٌ برسالة","نورُ وجه","لقمة في الطريق","علمٌ يتجدد","عفوٌ هادئ","إماطة أذى","مشاركةُ فرح","نفعٌ باقٍ","اعتذارٌ هادئ","دعمٌ خفي","إطعام طير","جبر خاطر","قريبٌ منسي","كيسٌ للنظافة","نورُ آية","تذكيرٌ بالخير","أثرُ طفل","نيةُ يومٍ كامل","تلخيصٌ نافع","باقي الفكة","ردُّ السلام","غرسٌ أخضر","تقديمُ كوبٍ دافئ","دلالةٌ على خير","حصة دافئة","صدقة خفية","خُلاصة الشهر"] },
+        { id: "m6", name: "يونيو", days: ["رواء عابر","حصالةُ البيت","نورُ نصيحة","إغلاقُ صنبور","ثناءٌ في الغيب","مصحفٌ باسمهم","تقديمُ كوبٍ دافئ","دلالةٌ على خير","حفظُ خاطر","ترتيبٌ صامت","ردُّ غيبة","سندٌ ليتيم","تأمينُ طعامٍ زائد","تقييمٌ صادق","سدادُ دين صغير","عيادة وبر","إطعام طير","حرفُ خير","قلمُ علم","أثرُ مسجد","قريبٌ منسي","إنصاتٌ صادق","إماطة أذى","مشاركةُ فرح","علمٌ يتجدد","دعاءٌ في الخفاء","شراءٌ بلا مساومة","تعليمُ دعاء","صلةٌ برسالة","خُلاصة الشهر"] },
+        { id: "m7", name: "يوليو", days: ["رفقٌ صامت","ذكرٌ يُهدى","شراءٌ بلا مساومة","قضاءُ حاجة","تلخيصٌ نافع","فرحةُ طفل","ردُّ السلام","غرسٌ أخضر","اعتذارٌ هادئ","تخفيفٌ عملي","هديةُ سائق","نورُ آية","إفشاءُ هدوء","إعارةُ أداة","حصة دافئة","صدقة خفية","جبر خاطر","عونٌ خفيف","إفساحُ طريق","قلمُ علم","رواء عابر","مصحفٌ باسمهم","كلمةُ نور","إماطة أذى","سندٌ ليتيم","لقمة في الطريق","عفوٌ هادئ","كيسٌ للنظافة","دعمٌ خفي","نيةُ يومٍ كامل","خُلاصة الشهر"] },
+        { id: "m8", name: "أغسطس", days: ["رواء عابر","نورُ وجه","سقيا مستمرة","إفساحُ طريق","باقي الفكة","حرفُ خير","إطعام طير","أثرُ مسجد","تذكيرٌ بالخير","عونٌ خفيف","قلمُ علم","تأمينُ طعامٍ زائد","كلمةُ نور","كيسٌ للنظافة","نفعٌ باقٍ","قضاءُ حاجة","تقييمٌ صادق","سدادُ دين صغير","عيادة وبر","لقمة في الطريق","علمٌ يتجدد","صلةٌ برسالة","حفظُ خاطر","إغلاقُ صنبور","دعاءٌ في الخفاء","مشاركةُ فرح","ثناءٌ في الغيب","نورُ نصيحة","ردُّ غيبة","نيةُ يومٍ كامل","خُلاصة الشهر"] },
+        { id: "m9", name: "سبتمبر", days: ["قلمُ علم","تقديمُ كوبٍ دافئ","تلخيصٌ نافع","إغلاقُ صنبور","ثناءٌ في الغيب","مصحفٌ باسمهم","جبر خاطر","دلالةٌ على خير","حفظُ خاطر","ترتيبٌ صامت","ردُّ غيبة","سندٌ ليتيم","تأمينُ طعامٍ زائد","تقييمٌ صادق","سدادُ دين صغير","عيادة وبر","إطعام طير","حرفُ خير","نورُ وجه","أثرُ مسجد","قريبٌ منسي","إنصاتٌ صادق","إماطة أذى","مشاركةُ فرح","علمٌ يتجدد","دعاءٌ في الخفاء","شراءٌ بلا مساومة","تعليمُ دعاء","صلةٌ برسالة","خُلاصة الشهر"] },
+        { id: "m10", name: "أكتوبر", days: ["حصة دافئة","تذكيرٌ بالخير","باقي الفكة","نورُ نصيحة","ردُّ السلام","نورُ آية","إفشاءُ هدوء","هديةُ سائق","إعارةُ أداة","رفقٌ صامت","ذكرٌ يُهدى","شراءٌ بلا مساومة","قضاءُ حاجة","تلخيصٌ نافع","فرحةُ طفل","إغلاقُ صنبور","ثناءٌ في الغيب","سقيا مستمرة","علمٌ يتجدد","صلةٌ برسالة","كيسٌ للنظافة","دعمٌ خفي","نيةُ يومٍ كامل","أثرُ طفل","لقمة في الطريق","عفوٌ هادئ","عيادة وبر","حصالةُ البيت","تقييمٌ صادق","اعتذارٌ هادئ","خُلاصة الشهر"] },
+        { id: "m11", name: "نوفمبر", days: ["قضاءُ حاجة","رفقٌ صامت","سدادُ دين صغير","ردُّ غيبة","غرسٌ أخضر","تقديمُ كوبٍ دافئ","دلالةٌ على خير","حفظُ خاطر","ترتيبٌ صامت","اعتذارٌ هادئ","دعمٌ خفي","إطعام طير","حرفُ خير","قلمُ علم","أثرُ مسجد","قريبٌ منسي","إنصاتٌ صادق","إماطة أذى","أثرُ طفل","علمٌ يتجدد","دعاءٌ في الخفاء","شراءٌ بلا مساومة","تعليمُ دعاء","صلةٌ برسالة","عيادة وبر","لقمة في الطريق","رواء عابر","نورُ وجه","سقيا مستمرة","خُلاصة الشهر"] },
+        { id: "m12", name: "ديسمبر", days: ["مشاركةُ فرح","نيةُ يومٍ كامل","هديةُ سائق","تعليمُ دعاء","صلةٌ برسالة","نورُ وجه","حصة دافئة","صدقة خفية","جبر خاطر","عونٌ خفيف","إفساحُ طريق","قلمُ علم","رواء عابر","مصحفٌ باسمهم","كلمةُ نور","إماطة أذى","مشاركةُ فرح","نفعٌ باقٍ","اعتذارٌ هادئ","تخفيفٌ عملي","حفظُ خاطر","نورُ آية","تذكيرٌ بالخير","فرحةُ طفل","تأمينُ طعامٍ زائد","دلالةٌ على خير","ردُّ السلام","غرسٌ أخضر","قضاءُ حاجة","إعارةُ أداة","خُلاصة الشهر"] }
+      ];
+
+      const SHEETS = [
+        ...MONTHS_DATA.map(m => ({
+          id: m.id,
+          name: m.name,
+          isRamadan: false,
+          subtitle: "كارت يومي جديد بترتيب متنوع",
+          cards: m.days.map(title => [title, IDEAS[title] || title])
+        })),
+        {
+          id: "ramadan",
+          name: "ملحق رمضان",
+          isRamadan: true,
+          subtitle: "ورقة المضاعفة — اخربش كارت رمضان جنب كارت الشهر",
+          cards: RAMADAN_CARDS
+        }
+      ];
+
+      // ========== 3) التخزين الآمن ==========
+      const STORAGE_KEY = "sadaf_al_athar_state_v2";
+      const ACTIVATION_KEY = "sadaf_al_athar_activation_v1";
+
+      function safeRead(key, fallback) {
+        try {
+          const raw = localStorage.getItem(key);
+          return raw ? JSON.parse(raw) : fallback;
+        } catch (e) {
+          return fallback;
+        }
+      }
+      function safeWrite(key, val) {
+        try { localStorage.setItem(key, JSON.stringify(val)); } catch (e) {}
+      }
+
+      let state = safeRead(STORAGE_KEY, {
+        activeSheet: "m1",
+        soundOn: true,
+        revealed: {},
+        status: {},
+        reflections: {}
+      });
+
+      function saveState() { safeWrite(STORAGE_KEY, state); }
+
+      // ========== 4) الصوت الآمن (Web Audio API) ==========
+      let audioCtx = null;
+      let lastScratchSound = 0;
+
+      function ensureAudio() {
+        if (!state.soundOn) return null;
+        try {
+          if (!audioCtx) {
+            const AC = window.AudioContext || window.webkitAudioContext;
+            if (AC) audioCtx = new AC();
+          }
+          if (audioCtx && audioCtx.state === "suspended") {
+            audioCtx.resume().catch(() => {});
+          }
+          return audioCtx;
+        } catch (e) {
+          return null;
+        }
+      }
+
+      function playScratchSound() {
+        const now = Date.now();
+        if (now - lastScratchSound < 65) return;
+        lastScratchSound = now;
+        const ctx = ensureAudio();
+        if (!ctx) return;
+        try {
+          const len = Math.floor(ctx.sampleRate * 0.04);
+          const buf = ctx.createBuffer(1, len, ctx.sampleRate);
+          const data = buf.getChannelData(0);
+          for (let i = 0; i < len; i++) data[i] = (Math.random() * 2 - 1) * 0.25;
+          const src = ctx.createBufferSource();
+          src.buffer = buf;
+          const filter = ctx.createBiquadFilter();
+          filter.type = "bandpass";
+          filter.frequency.value = 1800 + Math.random() * 900;
+          filter.Q.value = 1.6;
+          const gain = ctx.createGain();
+          gain.gain.setValueAtTime(0.055, ctx.currentTime);
+          gain.gain.exponentialRampToValueAtTime(0.001, ctx.currentTime + 0.04);
+          src.connect(filter);
+          filter.connect(gain);
+          gain.connect(ctx.destination);
+          src.start();
+        } catch (e) {}
+      }
+
+      function playRevealChime() {
+        const ctx = ensureAudio();
+        if (!ctx) return;
+        try {
+          const osc = ctx.createOscillator();
+          const gain = ctx.createGain();
+          osc.type = "sine";
+          osc.frequency.setValueAtTime(523.25, ctx.currentTime);
+          osc.frequency.exponentialRampToValueAtTime(783.99, ctx.currentTime + 0.22);
+          gain.gain.setValueAtTime(0.08, ctx.currentTime);
+          gain.gain.exponentialRampToValueAtTime(0.001, ctx.currentTime + 0.45);
+          osc.connect(gain);
+          gain.connect(ctx.destination);
+          osc.start();
+          osc.stop(ctx.currentTime + 0.46);
+        } catch (e) {}
+      }
+
+      // ========== 5) عناصر الواجهة ==========
+      const el = (id) => document.getElementById(id);
+
+      function updateSoundBtn() {
+        const b = el("soundToggleBtn");
+        if (b) b.textContent = state.soundOn ? "🔊 الصوت: شغال" : "🔇 الصوت: مكتوم";
+      }
+
+      function getCurrentSheet() {
+        return SHEETS.find(s => s.id === state.activeSheet) || SHEETS[0];
+      }
+
+      function cardKey(sheetId, idx) {
+        return `${sheetId}_${idx + 1}`;
+      }
+
+      function renderTabs() {
+        const nav = el("monthTabs");
+        if (!nav) return;
+        nav.innerHTML = "";
+        SHEETS.forEach(s => {
+          const btn = document.createElement("button");
+          btn.type = "button";
+          btn.className = "tab" + (s.isRamadan ? " ramadan-tab" : "") + (s.id === state.activeSheet ? " active" : "");
+          btn.textContent = s.name;
+          btn.addEventListener("click", () => {
+            state.activeSheet = s.id;
+            saveState();
+            renderAll();
+          });
+          nav.appendChild(btn);
+        });
+      }
+
+      function renderStats(sheet) {
+        let done = 0;
+        sheet.cards.forEach((_, idx) => {
+          if (state.status[cardKey(sheet.id, idx)] === "ok") done++;
+        });
+        const pill = el("monthStats");
+        if (pill) pill.textContent = `الإنجاز: ${done} / ${sheet.cards.length}`;
+      }
+
+      function renderTracker(sheet) {
+        const strip = el("trackerStrip");
+        if (!strip) return;
+        strip.innerHTML = "";
+        sheet.cards.forEach((_, idx) => {
+          const st = state.status[cardKey(sheet.id, idx)];
+          const cell = document.createElement("div");
+          cell.className = "tracker-cell";
+          const markClass = st === "ok" ? "mark-ok" : st === "no" ? "mark-no" : "mark-none";
+          const markText = st === "ok" ? "✓" : st === "no" ? "✗" : "—";
+          cell.innerHTML = `<span class="tracker-num">${idx + 1}</span><span class="tracker-mark ${markClass}">${markText}</span>`;
+          strip.appendChild(cell);
+        });
+      }
+
+      function initScratchCanvas(canvas, layerEl, key, dayNum) {
+        const ctx = canvas.getContext("2d");
+        const dpr = Math.min(window.devicePixelRatio || 1, 2);
+        const w = canvas.clientWidth || 200;
+        const h = canvas.clientHeight || 158;
+        canvas.width = w * dpr;
+        canvas.height = h * dpr;
+        ctx.scale(dpr, dpr);
+
+        const grad = ctx.createLinearGradient(0, 0, w, h);
+        grad.addColorStop(0, "#232834");
+        grad.addColorStop(0.5, "#171a22");
+        grad.addColorStop(1, "#2a2518");
+        ctx.fillStyle = grad;
+        ctx.fillRect(0, 0, w, h);
+
+        ctx.strokeStyle = "rgba(212, 175, 55, 0.35)";
+        ctx.lineWidth = 1.5;
+        ctx.strokeRect(6, 6, w - 12, h - 12);
+
+        ctx.fillStyle = "#e8cd79";
+        ctx.font = "700 18px Cairo, Tajawal, sans-serif";
+        ctx.textAlign = "center";
+        ctx.fillText(`يوم ${dayNum}`, w / 2, h / 2 - 6);
+
+        ctx.fillStyle = "rgba(243,241,234,0.68)";
+        ctx.font = "12px Cairo, Tajawal, sans-serif";
+        ctx.fillText("اخربش أفقيًا للكشف", w / 2, h / 2 + 16);
+
+        let isDrawing = false;
+        let startX = 0, startY = 0;
+        let scratchCount = 0;
+        let revealed = false;
+
+        function finishReveal() {
+          if (revealed) return;
+          revealed = true;
+          state.revealed[key] = true;
+          saveState();
+          layerEl.remove();
+          playRevealChime();
+        }
+
+        function scratchAt(clientX, clientY) {
+          const rect = canvas.getBoundingClientRect();
+          const x = clientX - rect.left;
+          const y = clientY - rect.top;
+          ctx.globalCompositeOperation = "destination-out";
+          ctx.beginPath();
+          ctx.arc(x, y, 16, 0, Math.PI * 2);
+          ctx.fill();
+          playScratchSound();
+
+          scratchCount++;
+          if (scratchCount % 8 === 0) {
+            try {
+              const img = ctx.getImageData(0, 0, canvas.width, canvas.height).data;
+              let clear = 0;
+              let total = 0;
+              for (let i = 3; i < img.length; i += 40) {
+                total++;
+                if (img[i] < 120) clear++;
+              }
+              if (total && clear / total > 0.46) finishReveal();
+            } catch (e) {}
+          }
+        }
+
+        canvas.addEventListener("pointerdown", (e) => {
+          startX = e.clientX;
+          startY = e.clientY;
+          isDrawing = (e.pointerType === "mouse");
+          if (isDrawing) scratchAt(e.clientX, e.clientY);
+        });
+
+        canvas.addEventListener("pointermove", (e) => {
+          if (e.pointerType === "touch") {
+            const dx = Math.abs(e.clientX - startX);
+            const dy = Math.abs(e.clientY - startY);
+            if (!isDrawing && dx > 10 && dx > dy * 1.2) {
+              isDrawing = true;
+              try { canvas.setPointerCapture(e.pointerId); } catch (_) {}
+            }
+          }
+          if (!isDrawing) return;
+          scratchAt(e.clientX, e.clientY);
+        });
+
+        const stop = () => { isDrawing = false; };
+        canvas.addEventListener("pointerup", stop);
+        canvas.addEventListener("pointercancel", stop);
+        canvas.addEventListener("pointerleave", stop);
+
+        return finishReveal;
+      }
+
+      function renderCards(sheet) {
+        const grid = el("cardsGrid");
+        if (!grid) return;
+        grid.innerHTML = "";
+
+        sheet.cards.forEach(([title, text], idx) => {
+          const key = cardKey(sheet.id, idx);
+          const isRev = !!state.revealed[key];
+          const st = state.status[key] || null;
+
+          const card = document.createElement("article");
+          card.className = "scratch-card";
+
+          card.innerHTML = `
+            <div class="card-content">
+              <div class="card-top">
+                <span class="day-badge">يوم ${idx + 1}</span>
+                <div class="status-btns">
+                  <button type="button" class="status-btn ${st === "ok" ? "active-ok" : ""}" data-act="ok" title="تمت">✓</button>
+                  <button type="button" class="status-btn ${st === "no" ? "active-no" : ""}" data-act="no" title="لم تتم">✗</button>
+                </div>
+              </div>
+              <div class="card-body">
+                <div class="card-title">${title}</div>
+                <div class="card-text">${text}</div>
+              </div>
+              <div class="card-footer-actions">
+                <span>${st === "ok" ? "تم الأثر ✓" : st === "no" ? "يُعوّض" : ""}</span>
+                <button type="button" class="mini-link" data-act="hide">إخفاء</button>
+              </div>
+            </div>
+          `;
+
+          card.querySelector('[data-act="ok"]').addEventListener("click", () => {
+            state.status[key] = state.status[key] === "ok" ? null : "ok";
+            saveState();
+            renderStats(sheet);
+            renderTracker(sheet);
+            renderCards(sheet);
+          });
+          card.querySelector('[data-act="no"]').addEventListener("click", () => {
+            state.status[key] = state.status[key] === "no" ? null : "no";
+            saveState();
+            renderStats(sheet);
+            renderTracker(sheet);
+            renderCards(sheet);
+          });
+          card.querySelector('[data-act="hide"]').addEventListener("click", () => {
+            delete state.revealed[key];
+            saveState();
+            renderCards(sheet);
+          });
+
+          if (!isRev) {
+            const layer = document.createElement("div");
+            layer.className = "scratch-layer";
+            const canvas = document.createElement("canvas");
+            canvas.className = "scratch-canvas";
+            const fallbackBtn = document.createElement("button");
+            fallbackBtn.type = "button";
+            fallbackBtn.className = "reveal-fallback";
+            fallbackBtn.textContent = "كشف الكارت";
+            layer.appendChild(canvas);
+            layer.appendChild(fallbackBtn);
+            card.appendChild(layer);
+
+            requestAnimationFrame(() => {
+              const revealFn = initScratchCanvas(canvas, layer, key, idx + 1);
+              fallbackBtn.addEventListener("click", (e) => {
+                e.stopPropagation();
+                revealFn();
+              });
+            });
+          }
+
+          grid.appendChild(card);
+        });
+      }
+
+      function renderAll() {
+        const sheet = getCurrentSheet();
+        renderTabs();
+        const mh = el("monthHeader");
+        if (mh) mh.classList.toggle("ramadan-theme", !!sheet.isRamadan);
+        if (el("monthTitle")) el("monthTitle").textContent = sheet.name;
+        if (el("monthSub")) el("monthSub").textContent = sheet.subtitle;
+        renderStats(sheet);
+        renderCards(sheet);
+        renderTracker(sheet);
+        const refInput = el("reflectionInput");
+        if (refInput) refInput.value = state.reflections[sheet.id] || "";
+        updateSoundBtn();
+      }
+
+      // ========== 6) بدء التشغيل وربط الأزرار ==========
+      document.addEventListener("DOMContentLoaded", () => {
+        const actScreen = el("activationScreen");
+        const introScreen = el("introScreen");
+        const appScreen = el("appScreen");
+
+        function showApp() {
+          actScreen.classList.add("hidden");
+          introScreen.classList.add("hidden");
+          appScreen.classList.remove("hidden");
+          renderAll();
+        }
+
+        function showIntro() {
+          actScreen.classList.add("hidden");
+          appScreen.classList.add("hidden");
+          introScreen.classList.remove("hidden");
+        }
+
+        const savedAct = safeRead(ACTIVATION_KEY, null);
+        if (savedAct && savedAct.code && VALID_CODES.has(savedAct.code)) {
+          showIntro();
+        } else {
+          actScreen.classList.remove("hidden");
+        }
+
+        const activateBtn = el("activateBtn");
+        const codeInput = el("codeInput");
+        const codeError = el("codeError");
+
+        function tryActivate() {
+          const val = (codeInput.value || "").trim().toUpperCase();
+          if (VALID_CODES.has(val)) {
+            safeWrite(ACTIVATION_KEY, { code: val, activatedAt: Date.now() });
+            codeError.textContent = "";
+            showIntro();
+          } else {
+            codeError.textContent = "الكود غير صحيح، تأكدي من كتابته مثل: SDF-Athar-101";
+          }
+        }
+
+        if (activateBtn) activateBtn.addEventListener("click", tryActivate);
+        if (codeInput) codeInput.addEventListener("keydown", (e) => {
+          if (e.key === "Enter") tryActivate();
+        });
+
+        const startBtn = el("startBtn");
+        if (startBtn) startBtn.addEventListener("click", () => {
+          ensureAudio();
+          showApp();
+        });
+
+        const showIntroBtn = el("showIntroBtn");
+        if (showIntroBtn) showIntroBtn.addEventListener("click", showIntro);
+
+        const soundBtn = el("soundToggleBtn");
+        if (soundBtn) soundBtn.addEventListener("click", () => {
+          state.soundOn = !state.soundOn;
+          saveState();
+          updateSoundBtn();
+          if (state.soundOn) ensureAudio();
+        });
+
+        const refInput = el("reflectionInput");
+        if (refInput) refInput.addEventListener("input", () => {
+          state.reflections[state.activeSheet] = refInput.value;
+          saveState();
+        });
+
+        const printBtn = el("printBtn");
+        if (printBtn) printBtn.addEventListener("click", () => window.print());
+
+        const exportBtn = el("exportBtn");
+        if (exportBtn) exportBtn.addEventListener("click", () => {
+          const blob = new Blob([JSON.stringify(state, null, 2)], { type: "application/json" });
+          const url = URL.createObjectURL(blob);
+          const a = document.createElement("a");
+          a.href = url;
+          a.download = "sadaf_al_athar_backup.json";
+          a.click();
+          URL.revokeObjectURL(url);
+        });
+
+        const importBtn = el("importBtn");
+        const importFile = el("importFile");
+        if (importBtn && importFile) {
+          importBtn.addEventListener("click", () => importFile.click());
+          importFile.addEventListener("change", (e) => {
+            const file = e.target.files && e.target.files[0];
+            if (!file) return;
+            const reader = new FileReader();
+            reader.onload = () => {
+              try {
+                const parsed = JSON.parse(String(reader.result));
+                if (parsed && typeof parsed === "object") {
+                  state = Object.assign({ activeSheet: "m1", soundOn: true, revealed: {}, status: {}, reflections: {} }, parsed);
+                  saveState();
+                  renderAll();
+                }
+              } catch (err) {
+                alert("ملف النسخة الاحتياطية غير صالح.");
+              }
+            };
+            reader.readAsText(file);
+            importFile.value = "";
+          });
+        }
+      });
+    })();
+  </script>
+</body>
+</html>
